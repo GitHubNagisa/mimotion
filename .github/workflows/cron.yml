@@ -2,32 +2,33 @@ name: Random Cron
 permissions:
   contents: write
 on:
-  workflow_run:
-    workflows: ["刷步数"]
-    types:
-      - completed
+  schedule:
+    - cron: '0 7 * * *'
+    - cron: '0 9 * * *'
+    - cron: '0 11 * * *'
+    - cron: '0 13 * * *'
+    - cron: '0 15 * * *'
+    - cron: '0 17 * * *'
   workflow_dispatch:
 
 jobs:
   repo-sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
-    if: github.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch'
+    timeout-minutes: 30
     steps:
-      - name: Debug secret
-        run: |
-          if [ -z "${{ secrets.PAT }}" ]; then
-            echo "::warning::PAT 是空！自动触发没有拿到 secret"
-          else
-            echo "PAT 存在"
-          fi
       - name: Checkout
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.PAT }}
+          persist-credentials: true
 
       - name: random cron
         run: |
+          # 随机等待 10～20 分钟
+          RANDOM_MIN=$(( RANDOM % 11 + 10 ))
+          echo "随机等待 ${RANDOM_MIN} 分钟后执行"
+          sleep $(( RANDOM_MIN * 60 ))
+
           source cron_convert.sh ${ vars.CRON_HOURS }
           echo "configed_CRON_HOURS ${ vars.CRON_HOURS }"
           persist_execute_log ${ github.event_name } ${ vars.CRON_HOURS }
