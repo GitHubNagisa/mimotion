@@ -1,4 +1,6 @@
 name: Random Cron
+permissions:
+  contents: write
 on:
   workflow_run:
     workflows: ["刷步数"]
@@ -12,9 +14,11 @@ jobs:
     timeout-minutes: 3
     if: github.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch'
     steps:
-      - uses: actions/checkout@v3
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
           token: ${{ secrets.PAT }}
+
       - name: random cron
         run: |
           source cron_convert.sh ${ vars.CRON_HOURS }
