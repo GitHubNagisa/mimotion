@@ -3,12 +3,12 @@ permissions:
   contents: write
 on:
   schedule:
-    - cron: '0 7 * * *'
-    - cron: '0 9 * * *'
-    - cron: '0 11 * * *'
-    - cron: '0 13 * * *'
-    - cron: '0 15 * * *'
-    - cron: '0 17 * * *'
+    - cron: '0 2 * * *'
+    - cron: '0 4 * * *'
+    - cron: '0 6 * * *'
+    - cron: '0 8 * * *'
+    - cron: '0 10 * * *'
+    - cron: '0 12 * * *'
   workflow_dispatch:
 
 jobs:
@@ -21,10 +21,13 @@ jobs:
         with:
           token: ${{ secrets.PAT }}
           persist-credentials: true
+          fetch-depth: 1
+          ref: master
+          lfs: false
+          timeout-minutes: 20
 
       - name: random cron
         run: |
-          # 随机等待 10～20 分钟
           RANDOM_MIN=$(( RANDOM % 11 + 10 ))
           echo "随机等待 ${RANDOM_MIN} 分钟后执行"
           sleep $(( RANDOM_MIN * 60 ))
