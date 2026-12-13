@@ -14,6 +14,13 @@ jobs:
     timeout-minutes: 3
     if: github.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch'
     steps:
+      - name: Debug secret
+        run: |
+          if [ -z "${{ secrets.PAT }}" ]; then
+            echo "::warning::PAT 是空！自动触发没有拿到 secret"
+          else
+            echo "PAT 存在"
+          fi
       - name: Checkout
         uses: actions/checkout@v4
         with:
